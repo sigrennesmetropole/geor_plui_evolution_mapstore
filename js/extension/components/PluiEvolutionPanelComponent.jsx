@@ -94,6 +94,8 @@ export class PluiEvolutionPanelComponent extends React.Component {
         changeFormStatus: PropTypes.func,
         ensureProj4: PropTypes.func,
         closeViewer: PropTypes.func,
+        showMarker: PropTypes.func,
+        hideMarker: PropTypes.func,
         activated: PropTypes.bool,
         openPanel: PropTypes.func,
         openPanelAuto: PropTypes.func,
@@ -212,7 +214,8 @@ export class PluiEvolutionPanelComponent extends React.Component {
         if( !getViewer(PLUI_EVOLUTION_REQUEST_VIEWER)) {
             const PluiEvolutionRequestViewerConnected = connect((state) => ({
                 // debug
-                state : state
+                state : state,
+                attributeMappings: state.pluievolution.layerConfiguration?.attributeMappings || {}
             }), {
                 openPanel: openPanel,
                 closeIdentify: closeIdentify
@@ -337,7 +340,9 @@ export class PluiEvolutionPanelComponent extends React.Component {
     renderViewer() {
         return (
             <PluiEvolutionViewer viewerMode={this.props.viewerMode} response={this.props.response}
-            openPanel={this.props.openPanel} closeViewer={this.props.closeViewer} procedurePluiToExclude={this.props.procedurePluiToExclude}/>
+            openPanel={this.props.openPanel} closeViewer={this.props.closeViewer} procedurePluiToExclude={this.props.procedurePluiToExclude}
+            showMarker={this.props.showMarker} hideMarker={this.props.hideMarker}
+            attributeMappings={this.props.layerConfiguration?.attributeMappings || {}}/>
         );
     }
 

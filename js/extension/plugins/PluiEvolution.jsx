@@ -33,7 +33,8 @@ import {
     startDrawing,
     stopDrawing,
     updateAttachments,
-    ensureProj4, closeViewer, openPanelAuto
+    ensureProj4, closeViewer, openPanelAuto,
+    showPluiEvolutionMarker, hidePluiEvolutionMarker
 } from '../actions/plui-evolution-action';
 import {
     isLoadingSelector,
@@ -106,6 +107,8 @@ const PluiEvolutionPanelComponentConnected = connect((state) => ({
     toggleControl: closePanel,
     ensureProj4: ensureProj4,
     closeViewer: closeViewer,
+    showMarker: showPluiEvolutionMarker,
+    hideMarker: hidePluiEvolutionMarker,
 })(PluiEvolutionPanelComponent);
 
 export default createPlugin(name, {

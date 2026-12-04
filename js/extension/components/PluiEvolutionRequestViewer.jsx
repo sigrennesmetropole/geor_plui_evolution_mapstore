@@ -2,6 +2,7 @@ import React from 'react';
 import {PropTypes} from 'prop-types';
 import {Button, Col, ControlLabel, Form, FormControl, FormGroup, Glyphicon} from "react-bootstrap";
 import Message from '@mapstore/components/I18N/Message';
+import {mapPluiRequestAttributes} from '../utils/plui-evolution-feature-attributes';
 
 export const PLUI_EVOLUTION_REQUEST_VIEWER = "PluiEvolutionRequestViewer";
 
@@ -15,7 +16,8 @@ export class PluiEvolutionRequestViewer extends React.Component {
         response: PropTypes.object,
         index: PropTypes.number,
         viewerMode: PropTypes.bool,
-        procedurePluiToExclude: PropTypes.object
+        procedurePluiToExclude: PropTypes.object,
+        attributeMappings: PropTypes.object
     };
 
     static defaultProps = {
@@ -25,7 +27,8 @@ export class PluiEvolutionRequestViewer extends React.Component {
         response: {features: []},
         index: 0,
         viewerMode: false,
-        procedurePluiToExclude: { concertation: [], approbation: [] }
+        procedurePluiToExclude: { concertation: [], approbation: [] },
+        attributeMappings: {}
     }
 
     constructor(props) {
@@ -89,7 +92,10 @@ export class PluiEvolutionRequestViewer extends React.Component {
      */
     renderPluiRequestInfo() {
         const index = (this.props.viewerMode) ? this.props.index : this.state.index;
-        const pluiRequest = this.props.response.features[index].properties;
+        const pluiRequest = mapPluiRequestAttributes(
+            this.props.response.features[index].properties,
+            this.props.attributeMappings
+        );
         return (
             <div>
                 <fieldset>
@@ -217,7 +223,10 @@ export class PluiEvolutionRequestViewer extends React.Component {
      * L'action pour faire la mise à jour d'une tâche
      */
     handleClickButtonOpenPluiRequest = () => {
-        this.props.openPanel(this.props.response.features[this.state.index].properties);
+        this.props.openPanel(mapPluiRequestAttributes(
+            this.props.response.features[this.state.index].properties,
+            this.props.attributeMappings
+        ));
         this.handleClickButtonCancelPluiRequest();
     }
 

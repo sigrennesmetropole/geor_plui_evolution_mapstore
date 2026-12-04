@@ -16,17 +16,23 @@ export class PluiEvolutionViewer extends React.Component {
     static propTypes = {
         openPanel: PropTypes.func,
         closeViewer: PropTypes.func,
+        showMarker: PropTypes.func,
+        hideMarker: PropTypes.func,
         viewerMode: PropTypes.bool,
         response: PropTypes.object,
-        procedurePluiToExclude: PropTypes.object
+        procedurePluiToExclude: PropTypes.object,
+        attributeMappings: PropTypes.object
     };
 
     static defaultProps = {
         openPanel: () => {},
         closeViewer: () => {},
+        showMarker: () => {},
+        hideMarker: () => {},
         viewerMode: false,
         response: {features: []},
-        procedurePluiToExclude: { concertation: [], approbation: [] }
+        procedurePluiToExclude: { concertation: [], approbation: [] },
+        attributeMappings: {}
     }
 
     constructor(props) {
@@ -38,6 +44,44 @@ export class PluiEvolutionViewer extends React.Component {
 
     componentWillMount() {
         this.setState({initialized: false});
+    }
+
+    componentDidMount() {
+        this.updateMarker();
+    }
+
+    componentDidUpdate(prevProps, prevState) {
+        if (prevState.index !== this.state.index
+            || prevProps.response !== this.props.response
+            || prevProps.viewerMode !== this.props.viewerMode) {
+            this.updateMarker();
+        }
+    }
+
+    componentWillUnmount() {
+        this.props.hideMarker();
+    }
+
+    /**
+     * Place le pin sur la demande plui affichée, ou le retire si aucune demande n'est affichée
+     */
+    updateMarker() {
+        const feature = this.props.response?.features?.[this.state.index];
+        if (this.props.viewerMode && feature?.geometry?.coordinates) {
+            this.props.showMarker(this.getLatLng(feature));
+        } else {
+            this.props.hideMarker();
+        }
+    }
+
+    /**
+     * @param feature la demande plui
+     * @returns {{lat: number, lng: number}} les coordonnées de la demande en EPSG:4326
+     */
+    getLatLng(feature) {
+        const coordinates = feature ? feature.geometry.coordinates : [0, 0];
+        const normalizedCoordinates = reproject(coordinates, SYSTEM_PROJECTION, DEFAULT_PROJECTION);
+        return {lat: Number(normalizedCoordinates.y), lng: Number(normalizedCoordinates.x)};
     }
 
     render() {
@@ -54,6 +98,7 @@ export class PluiEvolutionViewer extends React.Component {
                                                 onNavigate={(newIndex) => this.setState({index: newIndex})}
                                                 viewerMode={this.props.viewerMode}
                                                 procedurePluiToExclude={this.props.procedurePluiToExclude}
+                                                attributeMappings={this.props.attributeMappings}
                     />
                 </Form>
             </div>
@@ -96,11 +141,7 @@ export class PluiEvolutionViewer extends React.Component {
      * @returns {JSX.Element}
      */
     renderCoordinates() {
-        const feature = this.props.response.features[0];
-        const coordinates = (feature) ? feature.geometry.coordinates : [0, 0];
-        const normalizedCoordinates = reproject(coordinates, SYSTEM_PROJECTION, DEFAULT_PROJECTION);
-        const longitude = Number(normalizedCoordinates.x);
-        const latitude = Number(normalizedCoordinates.y);
+        const {lat: latitude, lng: longitude} = this.getLatLng(this.props.response.features[0]);
         return (
             <div className="coordinates-text">
                 <span>

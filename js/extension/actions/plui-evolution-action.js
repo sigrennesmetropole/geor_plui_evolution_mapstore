@@ -1,5 +1,8 @@
 import {hideMapinfoMarker} from "@mapstore/actions/mapInfo";
 import {UPDATE_MAP_LAYOUT} from "@mapstore/actions/maplayout";
+import {removeAdditionalLayer, updateAdditionalLayer} from "@mapstore/actions/additionallayers";
+import {getMarkerLayer} from "@mapstore/utils/MapInfoUtils";
+import {PLUI_EVOLUTION_MARKER_LAYER_ID} from "../constants/plui-evolution-constants";
 
 export const actions = {
 	PLUI_EVOLUTION_INIT: 'PLUI_EVOLUTION:INIT',
@@ -381,6 +384,19 @@ export function closeViewer() {
 	return {
 		type: actions.PLUI_EVOLUTION_CLOSE_VIEWER
 	}
+}
+
+/**
+ * Affiche (ou déplace) le pin localisant la demande consultée, avec l'icône du pin d'identification MapStore
+ * @param {object} latlng coordonnées {lat, lng} en EPSG:4326
+ */
+export function showPluiEvolutionMarker(latlng) {
+	return updateAdditionalLayer(PLUI_EVOLUTION_MARKER_LAYER_ID, PLUI_EVOLUTION_MARKER_LAYER_ID, 'overlay',
+		{...getMarkerLayer(PLUI_EVOLUTION_MARKER_LAYER_ID, latlng), id: PLUI_EVOLUTION_MARKER_LAYER_ID});
+}
+
+export function hidePluiEvolutionMarker() {
+	return removeAdditionalLayer({id: PLUI_EVOLUTION_MARKER_LAYER_ID});
 }
 
 export function pluiEvolutionUpdateMapLayout(layout) {
